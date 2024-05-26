@@ -214,3 +214,48 @@ Use the provided path when converting an `AttributeValue` to the field value. Th
 
 The value must be a path to a function that accepts an reference of the `AttributeValue` and returns a `Result<its type, ConvertError>`.
 
+## `#[dynamodel(skip_into)]`
+
+Skip converting to an `AttributeValue`. This attribute is intended to be used with the `#[dynamodel(try_from_item = "...")]` attribute, which is its counterpart.
+
+## `#[dynamodel(try_from_item = "...")]`
+
+Use the provided path to set the field value from the HashMap itself, not from the `AttributeValue`. This attribute is intended to be used with the `#[dynamodel(skip_into)]` attribute, which is its counterpart.
+
+The value must be a path to a function that accepts an reference of the `HashMap<String, AttributeValue>` and returns a `Result<its type, ConvertError>`.
+
+```rust
+#[derive(Dynamodel)]
+#[dynamodel(extra = "VideoComment::sort_key")]
+struct VideoComment {
+    #[dynamodel(rename = "PK")]
+    id: String,
+    content: String,
+    #[dynamodel(skip_into, try_from_item = "get_timestamp")]
+    timestamp: String
+}
+
+impl VideoComment {
+    fn sort_key(&self) -> HashMap<String, AttributeValue> {
+        [
+            (
+                "SK".to_string(),
+                AttributeValue::S(format!("VideoComment#{}", self.timestamp)),
+            ),
+        ].into()
+    }
+}
+
+fn get_timestamp(item: &HashMap<String, AttributeValue>) -> Result<String, ConvertError> {
+    item.get("SK")
+        .ok_or(ConvertError::FieldNotSet("SK".into()))
+        .and_then(|v| v.as_s().map_err(|e| ConvertError::AttributeValueUnmatched("S".into(), e.clone())))
+        .map(|v| v.split('#').last().unwrap().to_string())
+}
+
+// {
+//   "PK": AttributeValue::S("..."),
+//   "SK": AttributeValue::S("VideoComment#..."),
+//   "content": AttributeValue::S("..."),
+// }
+```

@@ -161,6 +161,14 @@ enum Message {
 
 # Field attributes
 
+Some field attributes require a path to a function. These functions must meet these conditions.
+
+| Field attribute | Argument | Return |
+|---|---|---|
+| `#[dynamodel(into = "...")]` | `field type` | `AttributeValue` |
+| `#[dynamodel(try_from = "...")]` | `&AttributeValue` | `Result<field type, ConvertError>` |
+| `#[dynamodel(try_from_item = "...")]` | `&HashMap<String, AttributeValue>` | `Result<field type, ConvertError>` |
+
 ## `#[dynamodel(rename = "...")]`
 
 Convert this field with the given name instead of its Rust name.

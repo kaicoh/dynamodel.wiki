@@ -75,7 +75,7 @@ Not supported.
 
 ### On an enum
 
-Use the internally tagged enum representation, with the given tag. See [enum representations](https://serde.rs/enum-representations.html) for details on this representation.
+Use the internally tagged enum representation, with the given tag. See [enum representations](https://github.com/kaicoh/dynamodel/wiki/Enum-representation) for details on this representation.
 
 ## `#[dynamodel(extra = "...")]`
 

@@ -1,5 +1,3 @@
-# dynamodel
-
 This derive macro implements `Into<HashMap<String, AttributeValue>>` and `TryFrom<HashMap<String, AttributeValue>>` traits to use [aws-sdk-dynamodb](https://crates.io/crates/aws-sdk-dynamodb) comfortably.
 
 ```rust

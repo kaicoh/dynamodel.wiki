@@ -44,35 +44,28 @@ And suppose you want to add a `VideoComment` object that is sortable by timestam
 ![video comments object](https://github.com/kaicoh/dynamodel/blob/images/videos_table_2.png?raw=true)
 
 ```rust
+use dynamodel::{Dynamodel, ConvertError};
+use std::collections::HashMap;
+use aws_sdk_dynamodb::{types::AttributeValue, primitives::Blob};
+
 #[derive(Dynamodel, Debug, Clone, PartialEq)]
-#[dynamodel(extra = "VideoComment::sort_key")]
+#[dynamodel(rename_all = "PascalCase")]
 struct VideoComment {
     #[dynamodel(rename = "PK")]
     id: String,
+    #[dynamodel(rename = "SK", into = "sort_key", try_from = "get_timestamp")]
+    timestamp: String,
     content: String,
-    // By using the skip_into attribute, you can skip setting
-    // the timestamp value to the HashMap, and the try_from_item attribute 
-    // enables retrieving the field value from the HashMap itself.
-    #[dynamodel(skip_into, try_from_item = "get_timestamp")]
-    timestamp: String
 }
 
-impl VideoComment {
-    fn sort_key(&self) -> HashMap<String, AttributeValue> {
-        [
-            (
-                "SK".to_string(),
-                AttributeValue::S(format!("VideoComment#{}", self.timestamp)),
-            ),
-        ].into()
-    }
+fn sort_key(timestamp: String) -> AttributeValue {
+    AttributeValue::S(format!("VideoComment#{timestamp}"))
 }
 
-fn get_timestamp(item: &HashMap<String, AttributeValue>) -> Result<String, ConvertError> {
-    item.get("SK")
-        .ok_or(ConvertError::FieldNotSet("SK".into()))
-        .and_then(|v| v.as_s().map_err(|e| ConvertError::AttributeValueUnmatched("S".into(), e.clone())))
+fn get_timestamp(value: &AttributeValue) -> Result<String, ConvertError> {
+    value.as_s()
         .map(|v| v.split('#').last().unwrap().to_string())
+        .map_err(|e| ConvertError::AttributeValueUnmatched("S".into(), e.clone()))
 }
 
 let comment = VideoComment {
@@ -84,7 +77,7 @@ let comment = VideoComment {
 let item: HashMap<String, AttributeValue> = [
     ("PK".to_string(), AttributeValue::S("7cf27a02".into())),
     ("SK".to_string(), AttributeValue::S("VideoComment#2023-04-05T12:34:56".into())),
-    ("content".to_string(), AttributeValue::S("Good video!".into())),
+    ("Content".to_string(), AttributeValue::S("Good video!".into())),
 ].into();
 
 let converted: HashMap<String, AttributeValue> = comment.clone().into();

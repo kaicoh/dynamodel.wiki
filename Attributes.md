@@ -71,7 +71,22 @@ struct Request {
 
 ### On a struct
 
-Not supported.
+Set the struct's name as a field with the given key to the HashMap.
+
+```rust
+#[derive(Dynamodel)]
+#[dynamodel(tag = "type")]
+struct Person {
+    first_name: String,
+    last_name: String,
+}
+
+// {
+//   "type": AttributeValue::S("Person"),
+//   "first_name": AttributeValue::S("..."),
+//   "last_name": AttributeValue::S("..."),
+// }
+```
 
 ### On an enum
 
